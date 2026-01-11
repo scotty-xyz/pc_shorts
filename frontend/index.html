@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Podcast Shorts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            gap: 20px;
+            height: 90vh;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .playlist {
+            width: 300px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .playlist-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .playlist-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .playlist-item {
+            position: relative;
+            padding: 12px 40px 12px 12px;
+            margin-bottom: 8px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid #667eea;
+        }
+
+        .playlist-item:hover {
+            background: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .playlist-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .playlist-item-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .playlist-item-podcast {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .playlist-item.active .playlist-item-podcast {
+            color: #ddd;
+        }
+
+        .playlist-item-vote {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .user-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .user-selector label {
+            font-weight: 500;
+        }
+
+        .user-selector select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .user-selector select:hover {
+            background: #f0f0f0;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .podcast-info {
+            text-align: center;
+        }
+
+        .podcast-title {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .episode-title {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .topic-summary {
+            background: #f7f7f7;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .topic-summary h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .transcript {
+            line-height: 1.6;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .audio-player audio {
+            width: 100%;
+        }
+
+        .duration {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .vote-counts {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .vote-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .vote-count.upvote {
+            color: #4CAF50;
+        }
+
+        .vote-count.downvote {
+            color: #f44336;
+        }
+
+        .vote-count span {
+            font-weight: 600;
+        }
+
+        .match-percent {
+            text-align: center;
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .match-percent-label {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .match-percent-value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .themes-sidebar {
+            width: 300px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .themes-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .themes-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .themes-content.loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 30px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-upvote {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-upvote:hover {
+            background: #45a049;
+        }
+
+        .btn-downvote {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-downvote:hover {
+            background: #da190b;
+        }
+
+        .btn-replay {
+            width: 60px;
+            height: 60px;
+            background: #667eea;
+            color: white;
+            font-size: 28px;
+        }
+
+        .btn-replay:hover {
+            background: #5568d3;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 18px;
+            padding: 40px;
+        }
+
+        .error {
+            text-align: center;
+            color: #f44336;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="playlist">
+            <div class="playlist-header">
+                🎵 History
+            </div>
+            <div class="playlist-items" id="playlistItems">
+                <div style="text-align: center; padding: 40px 20px; color: #999; font-size: 14px;">
+                    Your listening history will appear here
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="header">
+                <h1>🎧 Podcast Shorts</h1>
+                <div class="user-selector">
+                    <label>👤 User:</label>
+                    <select id="userSelect">
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="content" id="content">
+                <div class="loading">Loading your next short...</div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-upvote" id="upvoteBtn" title="Upvote">
+                    👍
+                </button>
+                <button class="btn btn-replay" id="replayBtn" title="Replay">
+                    🔁
+                </button>
+                <button class="btn btn-downvote" id="downvoteBtn" title="Downvote">
+                    👎
+                </button>
+            </div>
+        </div>
+
+        <div class="themes-sidebar">
+            <div class="themes-header">
+                🎯 Your Interests
+            </div>
+            <div class="themes-content loading" id="themesContent">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let userId = null;
+        let currentShort = null;
+        let historyShorts = []; // Array to track all listened shorts (newest first)
+
+        async function initializeUsers() {
+            try {
+                // First, seed users
+                await fetch(`${API_BASE}/users/seed`, { method: 'POST' });
+
+                // Then load users
+                const response = await fetch(`${API_BASE}/users`);
+                const users = await response.json();
+
+                const userSelect = document.getElementById('userSelect');
+                userSelect.innerHTML = users.map(user =>
+                    `<option value="${user.id}">${user.username}</option>`
+                ).join('');
+
+                // Load saved user or default to first user
+                const savedUserId = localStorage.getItem('userId');
+                if (savedUserId && users.find(u => u.id == savedUserId)) {
+                    userId = parseInt(savedUserId);
+                    userSelect.value = userId;
+                } else {
+                    userId = users[0].id;
+                    userSelect.value = userId;
+                    localStorage.setItem('userId', userId);
+                }
+
+                // Set up change handler
+                userSelect.addEventListener('change', handleUserChange);
+
+                // Load initial history for this user
+                const savedHistory = localStorage.getItem(`history_${userId}`);
+                if (savedHistory) {
+                    historyShorts = JSON.parse(savedHistory);
+                    updatePlaylist();
+                }
+
+                // Load themes for initial user
+                loadUserThemes();
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function handleUserChange(e) {
+            // Save current user's history
+            if (userId) {
+                localStorage.setItem(`history_${userId}`, JSON.stringify(historyShorts));
+            }
+
+            userId = parseInt(e.target.value);
+            localStorage.setItem('userId', userId);
+
+            // Load this user's history from localStorage
+            const savedHistory = localStorage.getItem(`history_${userId}`);
+            if (savedHistory) {
+                historyShorts = JSON.parse(savedHistory);
+            } else {
+                historyShorts = [];
+            }
+            updatePlaylist();
+
+            // Load themes for new user
+            loadUserThemes();
+
+            // Load new short for this user
+            loadNextShort();
+        }
+
+        async function loadNextShort() {
+            try {
+                const response = await fetch(`${API_BASE}/shorts/next/${userId}`);
+
+                if (!response.ok) {
+                    throw new Error('No shorts available');
+                }
+
+                currentShort = await response.json();
+                addToHistory(currentShort);
+                displayShort(currentShort);
+                updatePlaylist();
+            } catch (error) {
+                document.getElementById('content').innerHTML = `
+                    <div class="error">
+                        <h3>No shorts available</h3>
+                        <p>Please make sure podcasts have been downloaded and processed.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function addToHistory(short) {
+            // Check if this short is already in history
+            const existingIndex = historyShorts.findIndex(s => s.id === short.id);
+            if (existingIndex !== -1) {
+                // Preserve the userVote from the existing entry
+                const existingShort = historyShorts[existingIndex];
+                if (existingShort.userVote) {
+                    short.userVote = existingShort.userVote;
+                }
+                // Remove it from its current position
+                historyShorts.splice(existingIndex, 1);
+            }
+            // Add to beginning (newest first)
+            historyShorts.unshift(short);
+
+            // Save to localStorage
+            if (userId) {
+                localStorage.setItem(`history_${userId}`, JSON.stringify(historyShorts));
+            }
+        }
+
+        function updatePlaylist() {
+            const playlistContainer = document.getElementById('playlistItems');
+
+            if (historyShorts.length === 0) {
+                playlistContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: #999; font-size: 14px;">
+                        Your listening history will appear here
+                    </div>
+                `;
+                return;
+            }
+
+            playlistContainer.innerHTML = historyShorts.map((short, index) => `
+                <div class="playlist-item ${short.id === currentShort.id ? 'active' : ''}"
+                     onclick="loadShortFromHistory(${index})"
+                     data-short-id="${short.id}">
+                    <div class="playlist-item-title">${short.topic_summary || 'Podcast Clip'}</div>
+                    <div class="playlist-item-podcast">${short.podcast_title}</div>
+                    ${short.userVote ? `<div class="playlist-item-vote">${short.userVote === 'upvote' ? '👍' : '👎'}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function loadShortFromHistory(index) {
+            currentShort = historyShorts[index];
+            displayShort(currentShort);
+            updatePlaylist();
+        }
+
+        function displayShort(short) {
+            document.getElementById('content').innerHTML = `
+                <div class="podcast-info">
+                    <div class="podcast-title">${short.podcast_title}</div>
+                    <div class="episode-title">${short.episode_title}</div>
+                </div>
+
+                <div class="topic-summary">
+                    <h3>${short.topic_summary || 'Podcast Clip'}</h3>
+                </div>
+
+                <div class="audio-player">
+                    <audio controls autoplay>
+                        <source src="${API_BASE}${short.audio_url}" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <div class="duration">
+                    Duration: ${Math.round(short.duration)}s
+                </div>
+
+                <div class="vote-counts">
+                    <div class="vote-count upvote">
+                        <span>👍</span>
+                        <span>${short.upvote_count || 0}</span>
+                    </div>
+                    <div class="vote-count downvote">
+                        <span>👎</span>
+                        <span>${short.downvote_count || 0}</span>
+                    </div>
+                </div>
+
+                <div class="match-percent">
+                    <div class="match-percent-label">MATCH</div>
+                    <div class="match-percent-value">${short.match_percent || 50}%</div>
+                </div>
+            `;
+        }
+
+        async function loadUserThemes() {
+            if (!userId) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${userId}/themes`);
+                const data = await response.json();
+
+                const themesContent = document.getElementById('themesContent');
+                themesContent.className = 'themes-content';
+                themesContent.innerHTML = data.themes.replace(/\n/g, '<br>');
+            } catch (error) {
+                console.error('Error loading themes:', error);
+                document.getElementById('themesContent').innerHTML = 'Unable to load themes';
+            }
+        }
+
+        async function recordVote(voteType) {
+            if (!currentShort) return;
+
+            try {
+                await fetch(`${API_BASE}/vote`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: parseInt(userId),
+                        short_id: currentShort.id,
+                        vote_type: voteType
+                    })
+                });
+            } catch (error) {
+                console.error('Error recording vote:', error);
+            }
+        }
+
+        document.getElementById('upvoteBtn').addEventListener('click', async () => {
+            if (currentShort) {
+                // Update counts optimistically
+                if (currentShort.userVote === 'downvote') {
+                    currentShort.downvote_count = Math.max(0, (currentShort.downvote_count || 0) - 1);
+                }
+                if (currentShort.userVote !== 'upvote') {
+                    currentShort.upvote_count = (currentShort.upvote_count || 0) + 1;
+                }
+                currentShort.userVote = 'upvote';
+
+                // Update history with new vote info
+                const historyIndex = historyShorts.findIndex(s => s.id === currentShort.id);
+                if (historyIndex !== -1) {
+                    historyShorts[historyIndex] = {...currentShort};
+                    localStorage.setItem(`history_${userId}`, JSON.stringify(historyShorts));
+                }
+                updatePlaylist();
+            }
+            await recordVote('upvote');
+
+            // Refresh themes after upvote
+            loadUserThemes();
+
+            loadNextShort();
+        });
+
+        document.getElementById('downvoteBtn').addEventListener('click', async () => {
+            if (currentShort) {
+                // Update counts optimistically
+                if (currentShort.userVote === 'upvote') {
+                    currentShort.upvote_count = Math.max(0, (currentShort.upvote_count || 0) - 1);
+                }
+                if (currentShort.userVote !== 'downvote') {
+                    currentShort.downvote_count = (currentShort.downvote_count || 0) + 1;
+                }
+                currentShort.userVote = 'downvote';
+
+                // Update history with new vote info
+                const historyIndex = historyShorts.findIndex(s => s.id === currentShort.id);
+                if (historyIndex !== -1) {
+                    historyShorts[historyIndex] = {...currentShort};
+                    localStorage.setItem(`history_${userId}`, JSON.stringify(historyShorts));
+                }
+                updatePlaylist();
+            }
+            await recordVote('downvote');
+            loadNextShort();
+        });
+
+        document.getElementById('replayBtn').addEventListener('click', () => {
+            const audioElement = document.querySelector('audio');
+            if (audioElement) {
+                audioElement.currentTime = 0;
+                audioElement.play();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                document.getElementById('downvoteBtn').click();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                document.getElementById('upvoteBtn').click();
+            } else if (e.key === 'r' || e.key === 'R') {
+                document.getElementById('replayBtn').click();
+            }
+        });
+
+        // Initialize users and load first short on page load
+        async function init() {
+            await initializeUsers();
+            loadNextShort();
+        }
+
+        init();
+    </script>
+</body>
+</html>

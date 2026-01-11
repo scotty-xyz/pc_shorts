@@ -1,0 +1,11 @@
+{
+  "podcast_whitelist": [
+    "https://feeds.simplecast.com/54nAGcIl",
+    "https://feeds.megaphone.fm/hubermanlab"
+  ],
+  "short_min_duration": 30,
+  "short_max_duration": 180,
+  "embedding_model": "text-embedding-3-small",
+  "transcription_model": "whisper-1",
+  "segmentation_model": "gpt-4o"
+}

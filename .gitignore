@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Data
+data/podcasts/*
+data/audio_shorts/*
+data/transcripts/*
+data/temp_chunks/*
+!data/podcasts/.gitkeep
+!data/audio_shorts/.gitkeep
+!data/transcripts/.gitkeep
+!data/temp_chunks/.gitkeep
+
+# Backups
+backups/
+*.backup
+
+# Logs
+logs/
+*.log
+
+# Config (if you want to keep API keys private)
+# config.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
